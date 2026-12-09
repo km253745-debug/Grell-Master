@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<!-- saved from url=(0080)https://es-d-62774250120261211-01a25b42-c956-7737-b991-a455288bf7d2.codepen.dev/ -->
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<script id="codepen-helper" src="./index.js.download"></script>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جريل ماستر - Grill Master</title>
+  <link rel="stylesheet" href="./style.8f8f7016d5f4cc9c9eec.css">
+</head>
+<body class="app-body">
+  <div id="ptrBanner" class="ptr-banner">اسحب للأسفل للتحديث</div>
+
+  <header class="top-header">
+    <div class="brand-block">
+      <div class="brand-mark">🔥</div>
+      <div>
+        <div class="brand-title">جريل ماستر • Grill Master</div>
+        <div id="activeRoleBadge" class="role-badge">لوحة الإدارة والمبيعات</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" id="btnRefreshManual" class="btn btn-ghost btn-sm">تحديث</button>
+      <button type="button" id="btnOpenCart" class="btn btn-primary btn-sm hidden">
+        السلة (<span id="cartCount">0</span>)
+      </button>
+      <button type="button" id="btnLogout" class="btn btn-outline btn-sm">خروج</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- شاشة اختيار الدور -->
+    <section id="roleScreen" class="screen">
+      <div class="hero-card">
+        <span class="eyebrow">نظام إدارة وتشغيل المطعم</span>
+        <h1 class="hero-title">جريل ماستر</h1>
+        <p class="hero-subtitle">اختر شاشتك للدخول — كل دور له شاشة منفصلة تماماً ولا يرى بيانات غيره</p>
+      </div>
+
+      <div class="roles-grid">
+        <button type="button" id="chooseClientRole" class="role-card role-client">
+          <span class="role-icon">🍽️</span>
+          <strong>أنا عميل</strong>
+          <small>دخول مباشر بدون كلمة سر — اختر ترابيزتك، تصفح المنيو، أو نداء الويتر والحساب</small>
+        </button>
+
+        <button type="button" class="role-card role-waiter" data-role="waiter">
+          <span class="role-icon">🛎️</span>
+          <strong>أنا ويتر</strong>
+          <small>نداءات الترابيزات وتحصيل الكاش والإنستاباي وتوصيل الأوردرات</small>
+        </button>
+
+        <button type="button" class="role-card role-kitchen" data-role="kitchen">
+          <span class="role-icon">👨‍🍳</span>
+          <strong>أنا المطبخ</strong>
+          <small>تحضير الطلبات المدفوعة لحظياً وتحديث حالتها</small>
+        </button>
+      </div>
+
+      <div class="admin-entry-bar">
+        <button type="button" id="openAdminLoginBtn" class="btn btn-gold">
+          لوحة الإدارة والمبيعات (لصاحب المطعم)
+        </button>
+      </div>
+    </section>
+
+    <!-- اختيار رقم الطاولة للعميل -->
+    <section id="clientTableModalLike" class="screen">
+      <div class="panel-card narrow-card">
+        <h2>اختيار رقم الطاولة</h2>
+        <p class="muted-text">حدد رقم الطاولة التي تجلس عليها لربط طلباتك ونداءاتك بها.</p>
+        <div class="form-group">
+          <label for="clientTableSelect" class="form-label">رقم الطاولة</label>
+          <select id="clientTableSelect" class="input-control">
+            <option value="1">طاولة رقم 1</option>
+            <option value="2">طاولة رقم 2</option>
+            <option value="3">طاولة رقم 3</option>
+            <option value="4">طاولة رقم 4</option>
+            <option value="5">طاولة رقم 5</option>
+            <option value="6">طاولة رقم 6</option>
+            <option value="7">طاولة رقم 7</option>
+            <option value="8">طاولة رقم 8</option>
+            <option value="9">طاولة رقم 9</option>
+            <option value="10">طاولة رقم 10</option>
+          </select>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="enterClientMenuBtn" class="btn btn-primary">دخول إلى المنيو</button>
+          <button type="button" class="btn btn-ghost" data-back="roleScreen">رجوع</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- شاشة إدخال الرقم السري -->
+    <section id="pinScreen" class="screen">
+      <div class="panel-card narrow-card">
+        <h2 id="pinTitle">الإدارة والمبيعات</h2>
+        <p id="pinSubtitle" class="muted-text">أدخل كلمة السر للمتابعة</p>
+        <div class="form-group">
+          <label for="pinInput" class="form-label">كلمة السر</label>
+          <input type="password" id="pinInput" class="input-control" placeholder="••••" autocomplete="off">
+        </div>
+        <p id="pinError" class="error-text hidden">كلمة السر غير صحيحة، حاول مرة أخرى.</p>
+        <div class="row-actions">
+          <button type="button" id="submitPinBtn" class="btn btn-primary">تأكيد الدخول</button>
+          <button type="button" class="btn btn-ghost" data-back="roleScreen">رجوع</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- شاشة العميل -->
+    <section id="clientScreen" class="screen">
+      <div class="client-top-bar panel-card">
+        <div>
+          <div class="table-pill">طاولة رقم <strong id="currentTableLabel">3</strong></div>
+          <p id="offerText" class="offer-banner-text">خصم 15% على عروض التوفير اليوم</p>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="btnCallWaiter" class="btn btn-outline btn-sm">نداء الويتر</button>
+          <button type="button" id="btnRequestBill" class="btn btn-gold btn-sm">طلب الحساب</button>
+        </div>
+      </div>
+
+      <div id="clientNoticeBox" class="notice-box hidden"></div>
+
+      <div class="filter-bar panel-card">
+        <div class="categories-row">
+          <button type="button" class="cat-btn active" data-cat="الكل">الكل</button>
+          <button type="button" class="cat-btn" data-cat="عروض التوفير">عروض التوفير</button>
+          <button type="button" class="cat-btn" data-cat="برجر على اللهب">برجر على اللهب</button>
+          <button type="button" class="cat-btn" data-cat="مشويات">مشويات</button>
+          <button type="button" class="cat-btn" data-cat="مقبلات">مقبلات</button>
+          <button type="button" class="cat-btn" data-cat="مشروبات">مشروبات</button>
+        </div>
+        <input type="search" id="menuSearchInput" class="input-control" placeholder="ابحث عن وجبة أو مشروب...">
+      </div>
+
+      <div id="menuGrid" class="menu-grid"><article class="dish-card"><div><div class="dish-img" style="display:grid;place-items:center;font-weight:800;color:#eab308;">برجر على اللهب</div><div class="dish-body"><div class="dish-top"><h3 class="dish-title">برجر جريل ماستر على اللهب</h3><span class="offer-pill">خصم 15%</span></div><p class="dish-desc">لحم مشوي على الفحم مع صوص جريل خاص</p></div></div><div class="dish-foot"><div class="price-box"><span class="price-now">169 جنيه</span><span class="price-old">199 جنيه</span></div><button type="button" class="btn btn-primary btn-sm" data-add="1">+</button></div></article><article class="dish-card"><div><div class="dish-img" style="display:grid;place-items:center;font-weight:800;color:#eab308;">برجر على اللهب</div><div class="dish-body"><div class="dish-top"><h3 class="dish-title">دبل سماش فحم وشيدر</h3></div><p class="dish-desc">قطعتان لحم مشوي مع بصل مكرمل وخبز محمص</p></div></div><div class="dish-foot"><div class="price-box"><span class="price-now">235 جنيه</span></div><button type="button" class="btn btn-primary btn-sm" data-add="2">+</button></div></article><article class="dish-card"><div><div class="dish-img" style="display:grid;place-items:center;font-weight:800;color:#eab308;">مشويات</div><div class="dish-body"><div class="dish-top"><h3 class="dish-title">ستيك ريب آي مشوي</h3></div><p class="dish-desc">ستيك مشوي على الفحم مع زبدة الأعشاب</p></div></div><div class="dish-foot"><div class="price-box"><span class="price-now">420 جنيه</span></div><button type="button" class="btn btn-primary btn-sm" data-add="3">+</button></div></article><article class="dish-card"><div><div class="dish-img" style="display:grid;place-items:center;font-weight:800;color:#eab308;">مشويات</div><div class="dish-body"><div class="dish-top"><h3 class="dish-title">ميكس جريل فحم</h3><span class="offer-pill">خصم 15%</span></div><p class="dish-desc">كفتة وشيش وريش مشوية على الفحم</p></div></div><div class="dish-foot"><div class="price-box"><span class="price-now">408 جنيه</span><span class="price-old">480 جنيه</span></div><button type="button" class="btn btn-primary btn-sm" data-add="4">+</button></div></article><article class="dish-card"><div><div class="dish-img" style="display:grid;place-items:center;font-weight:800;color:#eab308;">مقبلات</div><div class="dish-body"><div class="dish-top"><h3 class="dish-title">بطاطس مقرمشة</h3></div><p class="dish-desc">بطاطس مقرمشة مع صوص جبن</p></div></div><div class="dish-foot"><div class="price-box"><span class="price-now">95 جنيه</span></div><button type="button" class="btn btn-primary btn-sm" data-add="5">+</button></div></article><article class="dish-card"><div><div class="dish-img" style="display:grid;place-items:center;font-weight:800;color:#eab308;">مشروبات</div><div class="dish-body"><div class="dish-top"><h3 class="dish-title">ليمون نعناع فريش</h3></div><p class="dish-desc">مشروب بارد منعش</p></div></div><div class="dish-foot"><div class="price-box"><span class="price-now">55 جنيه</span></div><button type="button" class="btn btn-primary btn-sm" data-add="6">+</button></div></article></div>
+
+      <div class="panel-card top-gap">
+        <h3>طلبات طاولتك الحالية</h3>
+        <div id="clientOrdersList" class="stack-list"><div class="order-card"><div class="order-head"><span>#ORD-08596</span><span class="status-tag">بانتظار تحصيل الكاش</span></div><div class="small-note">برجر جريل ماستر على اللهب ×1</div><div class="small-note">بانتظار تأكيد الدفع — 169 جنيه</div></div></div>
+      </div>
+    </section>
+
+    <!-- نافذة السلة والدفع -->
+    <aside id="cartSection" class="cart-drawer hidden" aria-label="سلة الطلبات">
+      <div class="cart-panel">
+        <div class="cart-header">
+          <h3>سلة الطلبات • طاولة <span id="cartTableNum">3</span></h3>
+          <button type="button" id="closeCartBtn" class="btn btn-ghost btn-sm">إغلاق</button>
+        </div>
+
+        <div id="cartItemsList" class="stack-list"><p class="muted-text">السلة فارغة.</p></div>
+
+        <div class="cart-total-row">
+          <span>الإجمالي المطلوب</span>
+          <strong id="cartTotalAmount">0 جنيه</strong>
+        </div>
+
+        <div class="payment-methods">
+          <label class="pay-option">
+            <input type="radio" name="payMethod" value="cash" checked="">
+            <span>دفع كاش (تحصيل عبر الويتر)</span>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="payMethod" value="instapay">
+            <span>تحويل إنستاباي (InstaPay)</span>
+          </label>
+        </div>
+
+        <div id="instapayBox" class="instapay-box hidden">
+          <div class="instapay-meta">
+            <div><strong>المستفيد:</strong> <span id="instaRecipientText">جريل ماستر - Grill Master</span></div>
+            <div><strong>رقم الهاتف:</strong> <span id="instaPhoneText">01012345678</span></div>
+            <div><strong>عنوان الدفع:</strong> <span id="instaHandleText">grillmaster@instapay</span></div>
+            <div><strong>المبلغ للتحويل:</strong> <strong id="instaAmountText">0 جنيه</strong></div>
+          </div>
+          <img id="instapayQrImg" src="https://es-d-62774250120261211-01a25b42-c956-7737-b991-a455288bf7d2.codepen.dev/" alt="رمز QR إنستاباي" class="qr-img hidden">
+          <div class="row-actions">
+            <button type="button" id="copyInstaBtn" class="btn btn-outline btn-sm">نسخ العنوان</button>
+            <button type="button" id="openInstapayAppBtn" class="btn btn-gold btn-sm">فتح إنستاباي</button>
+          </div>
+          <p id="instapayFallbackMsg" class="small-note hidden"></p>
+          <label class="checkbox-row">
+            <input type="checkbox" id="instapayAckCheckbox">
+            <span>أقر أنني أتممت تحويل المبلغ المطلوب عبر إنستاباي</span>
+          </label>
+        </div>
+
+        <button type="button" id="confirmOrderBtn" class="btn btn-primary full-width top-gap" disabled="">تأكيد الطلب (دفع كاش)</button>
+
+        <div id="orderResultBanner" class="notice-box top-gap">تم إرسال طلب استدعاء للويتر لتحصيل 169 جنيه كاش من طاولة 3 (ORD-08596).</div>
+      </div>
+    </aside>
+
+    <!-- شاشة المطبخ -->
+    <section id="kitchenScreen" class="screen">
+      <div class="panel-card role-toolbar">
+        <div>
+          <h2>شاشة المطبخ</h2>
+          <p class="muted-text">استلم الطلبات المؤكدة الدفع وابدأ التجهيز.</p>
+        </div>
+        <div class="roster-group">
+          <select id="activeChefSelect" class="input-control compact-select"><option value="محمد محسن" selected="">محمد محسن</option><option value="كريم عادل">كريم عادل</option></select>
+          <input type="text" id="newChefNameInput" class="input-control compact-select" placeholder="اسم شيف جديد">
+          <button type="button" id="addChefBtn" class="btn btn-outline btn-sm">إضافة شيف</button>
+          <button type="button" id="kitchenSoundBtn" class="btn btn-gold btn-sm">صوت التنبيهات مفعّل ✓</button>
+        </div>
+      </div>
+
+      <div class="kitchen-columns">
+        <div class="panel-card">
+          <h3>في الانتظار (مدفوع)</h3>
+          <div id="kitchenQueuedList" class="stack-list"><p class="muted-text">لا توجد طلبات جديدة.</p></div>
+        </div>
+        <div class="panel-card">
+          <h3>قيد التجهيز</h3>
+          <div id="kitchenPreparingList" class="stack-list"><p class="muted-text">لا توجد طلبات قيد التجهيز.</p></div>
+        </div>
+        <div class="panel-card">
+          <h3>جاهز للتسليم</h3>
+          <div id="kitchenReadyList" class="stack-list"><div class="order-card ready"><div class="order-head"><span>طاولة 3 • #ORD-08596</span><span class="status-tag">جاهز</span></div><p class="dish-desc">برجر جريل ماستر على اللهب ×1</p><div class="small-note">جهّزه: <strong>محمد محسن</strong></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- شاشة الويتر -->
+    <section id="waiterScreen" class="screen">
+      <div class="panel-card role-toolbar">
+        <div>
+          <h2 id="waiterAccountTitle">ويتر 1</h2>
+          <p class="muted-text">متابعة النداءات، تحصيل الكاش والإنستاباي، وتسليم الطلبات الجاهزة.</p>
+        </div>
+        <div class="roster-group">
+          <select id="activeWaiterNameSelect" class="input-control compact-select"><option value="ويتر 1" selected="">ويتر 1</option><option value="ويتر 2">ويتر 2</option><option value="ويتر 3">ويتر 3</option></select>
+          <input type="text" id="newWaiterNameInput" class="input-control compact-select" placeholder="اسم ويتر جديد">
+          <button type="button" id="addWaiterBtn" class="btn btn-outline btn-sm">إضافة ويتر</button>
+          <button type="button" id="waiterSoundBtn" class="btn btn-gold btn-sm">صوت الرنين مفعّل ✓</button>
+        </div>
+      </div>
+
+      <div id="waiterLiveAlertBanner" class="alert-banner hidden">طاولة رقم 3 — تحصيل كاش (169 جنيه)</div>
+
+      <div class="waiter-grid">
+        <div class="panel-card">
+          <h3>نداءات الطاولات والحساب</h3>
+          <div id="waiterCallsList" class="stack-list"><p class="muted-text">لا توجد نداءات جديدة.</p></div>
+        </div>
+        <div class="panel-card">
+          <h3>تأكيد المدفوعات (كاش / إنستاباي)</h3>
+          <div id="waiterPendingPaymentsList" class="stack-list"><p class="muted-text">لا توجد مدفوعات معلقة.</p></div>
+        </div>
+        <div class="panel-card">
+          <h3>أوردرات جاهزة للتسليم</h3>
+          <div id="waiterReadyOrdersList" class="stack-list"><p class="muted-text">لا توجد طلبات جاهزة للتوصيل.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- شاشة الإدارة -->
+    <section id="adminScreen" class="screen active">
+      <div class="panel-card role-toolbar">
+        <div>
+          <h2>لوحة الإدارة والمبيعات</h2>
+          <p class="muted-text">تاريخ اليوم: <strong id="salesDateLabel"></strong></p>
+        </div>
+        <div class="tabs-row">
+          <button type="button" class="tab-btn" data-admin-tab="adminSalesTab">المبيعات والمصروفات</button>
+          <button type="button" class="tab-btn" data-admin-tab="adminMenuTab">إدارة المنيو والعروض</button>
+          <button type="button" class="tab-btn active" data-admin-tab="adminInstaTab">إعدادات إنستاباي</button>
+        </div>
+      </div>
+
+      <!-- تبويب المبيعات والمصروفات -->
+      <div id="adminSalesTab" class="admin-tab-panel">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <small>إجمالي المبيعات المؤكدة</small>
+            <strong id="statGrossSales">169 جنيه</strong>
+          </div>
+          <div class="stat-card">
+            <small>مبيعات الكاش</small>
+            <strong id="statCashSales">169 جنيه</strong>
+          </div>
+          <div class="stat-card">
+            <small>مبيعات إنستاباي</small>
+            <strong id="statInstaSales">0 جنيه</strong>
+          </div>
+          <div class="stat-card">
+            <small>المصروفات</small>
+            <strong id="statExpenses">0 جنيه</strong>
+          </div>
+          <div class="stat-card highlight-stat">
+            <small>صافي اليوم</small>
+            <strong id="statNetProfit">169 جنيه</strong>
+          </div>
+        </div>
+
+        <div class="admin-two-col top-gap">
+          <div class="panel-card">
+            <h3>تسجيل مصروف يومي</h3>
+            <form id="expenseForm" class="stack-form">
+              <input type="text" id="expenseTitleInput" class="input-control" placeholder="بند المصروف (مثال: فحم، خبز، صيانة)" required="">
+              <input type="number" id="expenseAmountInput" class="input-control" min="1" placeholder="المبلغ بالجنيه" required="">
+              <button type="submit" class="btn btn-primary">إضافة مصروف</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="row-between">
+              <h3>تفاصيل مبيعات اليوم</h3>
+              <button type="button" id="toggleAllSalesBtn" class="btn btn-outline btn-sm">عرض / إخفاء التفاصيل</button>
+            </div>
+            <div id="allDaySalesDetails" class="hidden top-gap">
+              <div id="dayOrdersDetailsList" class="stack-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card top-gap">
+          <h3>سجل تحويلات إنستاباي المؤكدة</h3>
+          <div id="instapayLogsList" class="stack-list"><p class="muted-text">لا توجد سجلات إنستاباي اليوم.</p></div>
+        </div>
+      </div>
+
+      <!-- تبويب المنيو -->
+      <div id="adminMenuTab" class="admin-tab-panel">
+        <div class="admin-two-col">
+          <div class="panel-card">
+            <h3>إضافة صنف جديد للمنيو</h3>
+            <form id="addDishForm" class="stack-form">
+              <input type="text" id="dishNameInput" class="input-control" placeholder="اسم الصنف" required="">
+              <select id="dishCategoryInput" class="input-control">
+                <option value="برجر على اللهب">برجر على اللهب</option>
+                <option value="مشويات">مشويات</option>
+                <option value="مقبلات">مقبلات</option>
+                <option value="مشروبات">مشروبات</option>
+              </select>
+              <input type="number" id="dishPriceInput" class="input-control" min="1" placeholder="السعر بالجنيه" required="">
+              <textarea id="dishDescInput" class="input-control" rows="2" placeholder="وصف مختصر للصنف"></textarea>
+              <label class="checkbox-row">
+                <input type="checkbox" id="dishOfferCheckbox">
+                <span>تفعيل عرض توفير (خصم 15%)</span>
+              </label>
+
+              <div class="image-preview-box">
+                <img id="newDishPreview" src="https://es-d-62774250120261211-01a25b42-c956-7737-b991-a455288bf7d2.codepen.dev/" alt="معاينة الصنف" class="thumb-preview">
+                <div class="row-actions">
+                  <button type="button" id="dishGalleryBtn" class="btn btn-outline btn-sm">اختيار صورة</button>
+                  <button type="button" id="dishCameraBtn" class="btn btn-ghost btn-sm">التقاط صورة</button>
+                </div>
+              </div>
+              <input type="file" id="dishGalleryFile" accept="image/*" class="hidden">
+              <input type="file" id="dishCameraFile" accept="image/*" capture="environment" class="hidden">
+
+              <button type="submit" class="btn btn-primary">حفظ الصنف في المنيو</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <h3>تعديل الأسعار وعروض التوفير</h3>
+            <div id="adminMenuList" class="stack-list"><div class="admin-menu-row"><div><strong>برجر جريل ماستر على اللهب</strong><div class="small-note">199 جنيه</div></div><div class="roster-group"><input type="number" class="input-control compact-select" value="199" data-pr="1"><button type="button" class="btn btn-outline btn-sm" data-savep="1">حفظ السعر</button><button type="button" class="btn btn-gold btn-sm" data-off="1">إيقاف العرض</button></div></div><div class="admin-menu-row"><div><strong>دبل سماش فحم وشيدر</strong><div class="small-note">235 جنيه</div></div><div class="roster-group"><input type="number" class="input-control compact-select" value="235" data-pr="2"><button type="button" class="btn btn-outline btn-sm" data-savep="2">حفظ السعر</button><button type="button" class="btn btn-gold btn-sm" data-off="2">تفعيل عرض</button></div></div><div class="admin-menu-row"><div><strong>ستيك ريب آي مشوي</strong><div class="small-note">420 جنيه</div></div><div class="roster-group"><input type="number" class="input-control compact-select" value="420" data-pr="3"><button type="button" class="btn btn-outline btn-sm" data-savep="3">حفظ السعر</button><button type="button" class="btn btn-gold btn-sm" data-off="3">تفعيل عرض</button></div></div><div class="admin-menu-row"><div><strong>ميكس جريل فحم</strong><div class="small-note">480 جنيه</div></div><div class="roster-group"><input type="number" class="input-control compact-select" value="480" data-pr="4"><button type="button" class="btn btn-outline btn-sm" data-savep="4">حفظ السعر</button><button type="button" class="btn btn-gold btn-sm" data-off="4">إيقاف العرض</button></div></div><div class="admin-menu-row"><div><strong>بطاطس مقرمشة</strong><div class="small-note">95 جنيه</div></div><div class="roster-group"><input type="number" class="input-control compact-select" value="95" data-pr="5"><button type="button" class="btn btn-outline btn-sm" data-savep="5">حفظ السعر</button><button type="button" class="btn btn-gold btn-sm" data-off="5">تفعيل عرض</button></div></div><div class="admin-menu-row"><div><strong>ليمون نعناع فريش</strong><div class="small-note">55 جنيه</div></div><div class="roster-group"><input type="number" class="input-control compact-select" value="55" data-pr="6"><button type="button" class="btn btn-outline btn-sm" data-savep="6">حفظ السعر</button><button type="button" class="btn btn-gold btn-sm" data-off="6">تفعيل عرض</button></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب إنستاباي -->
+      <div id="adminInstaTab" class="admin-tab-panel active">
+        <div class="admin-two-col">
+          <div class="panel-card">
+            <h3>بيانات استقبال إنستاباي والعرض اليومي</h3>
+            <div class="stack-form">
+              <label class="form-label" for="adminInstaRecipient">اسم المستفيد</label>
+              <input type="text" id="adminInstaRecipient" class="input-control">
+
+              <label class="form-label" for="adminInstaPhone">رقم الهاتف المرتبط</label>
+              <input type="text" id="adminInstaPhone" class="input-control">
+
+              <label class="form-label" for="adminInstaHandle">عنوان إنستاباي (IPA / Handle)</label>
+              <input type="text" id="adminInstaHandle" class="input-control">
+
+              <label class="form-label" for="adminDailyOffer">نص بانر عروض التوفير</label>
+              <input type="text" id="adminDailyOffer" class="input-control">
+
+              <div class="row-actions">
+                <button type="button" id="qrGalleryBtn" class="btn btn-outline btn-sm">رفع صورة QR</button>
+                <button type="button" id="qrCameraBtn" class="btn btn-ghost btn-sm">تصوير QR</button>
+              </div>
+              <input type="file" id="qrGalleryFile" accept="image/*" class="hidden">
+              <input type="file" id="qrCameraFile" accept="image/*" capture="environment" class="hidden">
+
+              <button type="button" id="saveInstapaySettingsBtn" class="btn btn-gold">حفظ إعدادات إنستاباي</button>
+              <p id="instapaySavedMsg" class="notice-box hidden">تم حفظ إعدادات إنستاباي بنجاح ✓</p>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>معاينة بطاقة إنستاباي للعملاء</h3>
+            <div class="instapay-box">
+              <img id="adminQrPreviewImg" src="https://es-d-62774250120261211-01a25b42-c956-7737-b991-a455288bf7d2.codepen.dev/" alt="معاينة QR" class="qr-img hidden">
+              <p><strong>المستفيد:</strong> <span id="previewRecipient">جريل ماستر - Grill Master</span></p>
+              <p><strong>الهاتف:</strong> <span id="previewPhone">01012345678</span></p>
+              <p><strong>العنوان:</strong> <span id="previewHandle">grillmaster@instapay</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./script.399d5b7e8c1372244d20.js.download"></script>
+
+</body></html>
